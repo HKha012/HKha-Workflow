@@ -1,0 +1,70 @@
+
+name: File Actions
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Choose file action"
+        required: true
+        type: choice
+        options:
+          - create
+          - update
+          - delete
+
+      filename:
+        description: "File name"
+        required: true
+        default: "example.txt"
+
+      content:
+        description: "File content"
+        required: false
+        default: "Hello GitHub!"
+
+permissions:
+  contents: write
+
+jobs:
+  manage-file:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create file
+        if: inputs.action == 'create'
+        run: |
+          mkdir -p "$(dirname "$FILE")"
+          printf '%s\n' "$CONTENT" > "$FILE"
+        env:
+          FILE: ${{ inputs.filename }}
+          CONTENT: ${{ inputs.content }}
+
+      - name: Update file
+        if: inputs.action == 'update'
+        run: |
+          mkdir -p "$(dirname "$FILE")"
+          printf '%s\n' "$CONTENT" > "$FILE"
+        env:
+          FILE: ${{ inputs.filename }}
+          CONTENT: ${{ inputs.content }}
+
+      - name: Delete file
+        if: inputs.action == 'delete'
+        run: |
+          rm -f -- "$FILE"
+        env:
+          FILE: ${{ inputs.filename }}
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "GitHub Actions: ${{ inputs.action }} file"
+            git push
+          fi
