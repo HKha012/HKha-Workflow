@@ -1,70 +1,39 @@
 
-name: File Actions
+name: Auto Run File
 
+# Cho phép chạy bằng nút Run workflow
 on:
   workflow_dispatch:
-    inputs:
-      action:
-        description: "Choose file action"
-        required: true
-        type: choice
-        options:
-          - create
-          - update
-          - delete
 
-      filename:
-        description: "File name"
-        required: true
-        default: "example.txt"
-
-      content:
-        description: "File content"
-        required: false
-        default: "Hello GitHub!"
-
+# Cấp quyền ghi file vào Repository
 permissions:
   contents: write
 
 jobs:
-  manage-file:
+  run:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      # Lấy dữ liệu Repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Create file
-        if: inputs.action == 'create'
+      # Tự động thao tác với file
+      - name: Execute File Action
         run: |
-          mkdir -p "$(dirname "$FILE")"
-          printf '%s\n' "$CONTENT" > "$FILE"
-        env:
-          FILE: ${{ inputs.filename }}
-          CONTENT: ${{ inputs.content }}
+          echo "GitHub Action is running!"
+          echo "Last run: $(date -u)" >> result.txt
+          echo "File operation completed!"
 
-      - name: Update file
-        if: inputs.action == 'update'
-        run: |
-          mkdir -p "$(dirname "$FILE")"
-          printf '%s\n' "$CONTENT" > "$FILE"
-        env:
-          FILE: ${{ inputs.filename }}
-          CONTENT: ${{ inputs.content }}
-
-      - name: Delete file
-        if: inputs.action == 'delete'
-        run: |
-          rm -f -- "$FILE"
-        env:
-          FILE: ${{ inputs.filename }}
-
-      - name: Commit changes
+      # Lưu thay đổi lên GitHub
+      - name: Save Changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+
+          git add result.txt
+
           if ! git diff --cached --quiet; then
-            git commit -m "GitHub Actions: ${{ inputs.action }} file"
+            git commit -m "Automatic file update"
             git push
           fi
